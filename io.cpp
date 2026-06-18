@@ -132,7 +132,7 @@ FILE *FileOpen(CONST char *szFile, int nFileMode, char *szPath)
             ;
         } else
           pch = sz;
-        sprintf(pch, "%s%c%s", us.rgszPath[j], chDirSep, szFileT);
+        sprintf2(SO(pch, sz), "%s%c%s", us.rgszPath[j], chDirSep, szFileT);
         file = fopen(sz, szMode);
         if (file != NULL)
           goto LDone;
@@ -492,9 +492,9 @@ flag FProcessAAFFile(CONST char *szFile, FILE *file)
       AdvancePast(',');
       pch[-1] = chNull;
       if (*sz1 && !FEqSz(sz1, "*"))
-        sprintf(sz, "%s %s", sz2, sz1);
+        sprintf2(S(sz), "%s %s", sz2, sz1);
       else
-        sprintf(sz, "%s", sz2);
+        sprintf2(S(sz), "%s", sz2);
       ciCore.nam = SzClone(sz);
       AdvancePast(',');
       DD = NFromSz(pch);
@@ -520,9 +520,9 @@ flag FProcessAAFFile(CONST char *szFile, FILE *file)
             *pch = chNull;
       }
       if (*sz1)
-        sprintf(sz, "%s, %s", sz1, sz2);
+        sprintf2(S(sz), "%s, %s", sz1, sz2);
       else
-        sprintf(sz, "%s", sz2);
+        sprintf2(S(sz), "%s", sz2);
       ciCore.loc = SzClone(sz);
       grf |= 1;
 
@@ -653,7 +653,8 @@ flag FProcessQuickFile(CONST char *szFile, FILE *file)
   }
   is.fileIn = file;
   do {
-    fgets(szLine, cchSzMax, file);
+    if (fgets(szLine, cchSzMax, file) == NULL)
+      szLine[0] = chNull;
     if (feof(file)) {
       fRet = fTrue;
       goto LDone;
@@ -903,7 +904,7 @@ flag FProcessADBFile(CONST char *szFile, FILE *file)
         for (pch2 = pch; *pch2 && *pch2 != '<'; pch2++)
           ;
         CopyRgchToSz(pch, pch2 - pch, szLoc2, cchSzDef);
-        sprintf(sz, "%s, %s", szLoc1, szLoc2);
+        sprintf2(S(sz), "%s, %s", szLoc1, szLoc2);
         ConvertSzFromUTF8(sz);
         ciCore.loc = SzClone(sz);
         grf |= 1024;
@@ -984,7 +985,8 @@ flag FProcessSFTextFile(CONST char *szFile, FILE *file)
   is.fileIn = file;
   loop {
 
-  fgets(szLine, cchSzMax, file);
+  if (fgets(szLine, cchSzMax, file) == NULL)
+    szLine[0] = chNull;
   if (feof(file))
     break;
   for (pch = szLine; *pch; pch++)
@@ -1120,7 +1122,8 @@ flag FProcessCalendarFile(CONST char *szFile, FILE *file)
   is.fileIn = file;
 
   loop {
-    fgets(szLine, cchSzMax, file);
+    if (fgets(szLine, cchSzMax, file) == NULL)
+      szLine[0] = chNull;
     if (feof(file))
       break;
     for (pch = szLine; *pch; pch++)
@@ -2076,7 +2079,7 @@ LNext:
       if (!fAll && (FEqSzI(pchFile, DEFAULT_INFOFILE) || FEqSzI(pchFile,
         DEFAULT_ATLASFILE) || FEqSzI(pchFile, DEFAULT_TIMECHANGE)))
         continue;
-      sprintf(szFile, "%s/%s", szDir, pchFile);
+      sprintf2(S(szFile), "%s/%s", szDir, pchFile);
       if (!FInputData(szFile))
         break;
       if (!FAppendCIList(&ciCore))
@@ -2726,8 +2729,11 @@ flag FInputData(CONST char *szFile)
   } else if (FNumCh(ch)) {
     is.fHaveInfo = fTrue;
     SS = 0.0;
-    fscanf(file, "%d%d%d", &MM, &DD, &YY);
-    fscanf(file, "%lf%lf%lf%lf", &TT, &ZZ, &OO, &AA);
+    if (fscanf(file, "%d%d%d", &MM, &DD, &YY) != 3 ||
+        fscanf(file, "%lf%lf%lf%lf", &TT, &ZZ, &OO, &AA) != 4) {
+      PrintWarning("Values in old style chart info file are incomplete.");
+      goto LDone;
+    }
     TT = DecToDeg(TT); ZZ = DecToDeg(ZZ);
     OO = DecToDeg(OO); AA = DecToDeg(AA);
     if (!FValidMon(MM) || !FValidDay(DD, MM, YY) || !FValidYea(YY) ||
@@ -2764,9 +2770,11 @@ flag FInputData(CONST char *szFile)
     // already in memory so we don't have to calculate them later.
 
     for (i = 1; i <= oNorm; i++) {
-      fscanf(file, "%s%lf%lf%lf", sz, &k, &l, &m);
+      if (fscanf(file, "%s%lf%lf%lf", sz, &k, &l, &m) != 4)
+        goto LDone;
       planet[i] = Mod((l-1.0)*30.0+k+m/60.0);
-      fscanf(file, "%s%lf%lf", sz, &k, &l);
+      if (fscanf(file, "%s%lf%lf", sz, &k, &l) != 3)
+        goto LDone;
       if ((m = k+l/60.0) > rDegHalf)
         m = rDegMax - m;
       planetalt[i] = m;
@@ -2793,7 +2801,8 @@ flag FInputData(CONST char *szFile)
         i = oVtx-1;
     }
     for (i = 1; i <= cSign/2; i++) {
-      fscanf(file, "%s%lf%lf%lf", sz, &k, &l, &m);
+      if (fscanf(file, "%s%lf%lf%lf", sz, &k, &l, &m) != 4)
+        goto LDone;
       chouse[i+6] = Mod((chouse[i] = Mod((l-1.0)*30.0+k+m/60.0))+rDegHalf);
     }
     for (i = 1; i <= cSign; i++)
@@ -2899,7 +2908,7 @@ flag GetJPLHorizons(int id, real *obj, real *objalt, real *dir, real *dist,
   } else
     *szLine = chNull;
   fSemicolon = FBetween(id, nMillion, nMillion*2-1);
-  sprintf(szUrl, "https://ssd.jpl.nasa.gov/horizons_batch.cgi?batch=1&"
+  sprintf2(S(szUrl), "https://ssd.jpl.nasa.gov/horizons_batch.cgi?batch=1&"
     "COMMAND='%d%s'&"
     "OBJ_DATA='YES'&"
     "MAKE_EPHEM='YES'&"

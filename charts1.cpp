@@ -753,7 +753,7 @@ void PrintWheelCenter(int irow)
     if (!us.fProgress) {
       nT = us.fEuroTime; us.fEuroTime = fTrue;
       sprintf(szT, "%s", SzTim(cp0.lonMC * (24.0/rDegMax)));
-      sprintf(sz, "UT: %s, Sid.T: %s", SzTim(Tim + GetOffsetCI(&ciMain)), szT);
+      sprintf2(S(sz), "UT: %s, Sid.T: %s", SzTim(Tim + GetOffsetCI(&ciMain)), szT);
       us.fEuroTime = nT;
     } else
       sprintf(sz, "Prog: %s %s", SzDate(MonT, DayT, YeaT, 2), SzTim(TimT));
@@ -1330,7 +1330,7 @@ void PrintHorizonLine(real azi, real alt,
     vx = aziSun - azi;
     vy = aziMoo - azi;
     j = 1 + us.fSeconds;
-    sprintf(szFormat, " [%%%d.%df%%%d.%df] [%%%d.%df%%%d.%df]",
+    sprintf2(S(szFormat), " [%%%d.%df%%%d.%df] [%%%d.%df%%%d.%df]",
       j+5, j, j+5, j, j+5, j, j+5, j);
     sprintf(sz, szFormat,
       RAbs(vx) < rDegHalf ? vx : RSgn(vx) * (rDegMax - RAbs(vx)),
@@ -1389,13 +1389,13 @@ void ChartHorizon(void)
   // Now, actually print the location of each object.
 
   sprintf(szFormat, us.fSeconds ? " " : "");
-  sprintf(sz, "\nBody %s%sAltitude", szFormat, szFormat); PrintSz(sz);
+  sprintf2(S(sz), "\nBody %s%sAltitude", szFormat, szFormat); PrintSz(sz);
   PrintTab(' ', VSeconds(1, 4, 8));
   PrintSz("Azimuth");
   PrintTab(' ', VSeconds(2, 4, 8) + us.fHouse3D*2);
-  sprintf(sz, "Azi. Vector%s", szFormat); PrintSz(sz);
+  sprintf2(S(sz), "Azi. Vector%s", szFormat); PrintSz(sz);
   if (us.fListDecan) {
-    sprintf(sz, "    %s Vector%s%s    Moon Vector",
+    sprintf2(S(sz), "    %s Vector%s%s    Moon Vector",
       us.objCenter != oSun ? "Sun" : "Earth", szFormat, szFormat);
     PrintSz(sz);
   }
@@ -1519,7 +1519,7 @@ void ChartHorizon(void)
         sprintf(sz, " %5.2f%s%s\n", es.mag, *es.pchNam ? "  " : "",
           es.pchNam); PrintSz(sz);
       } else {
-        sprintf(sz, "  %s\n", es.sz); PrintSz(sz);
+        sprintf2(S(sz), "  %s\n", es.sz); PrintSz(sz);
       }
     }
   }
@@ -1542,7 +1542,7 @@ void ChartOrbit(void)
   sprintf(sz1, us.fSeconds ? " " : "");
   sprintf(sz, "Body   %s%sAzimuth", sz1, sz1); PrintSz(sz);
   PrintTab(' ', VSeconds(3, 5, 9));
-  sprintf(sz,
+  sprintf2(S(sz),
     "%s%sX axis%s%s   %s%sY axis%s%s   %s%sZ axis%s%s   %s%sLength\n",
     sz1, sz1, sz1, sz1, sz1, sz1, sz1, sz1, sz1, sz1, sz1, sz1, sz1, sz1);
   PrintSz(sz);

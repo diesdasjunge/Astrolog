@@ -230,7 +230,7 @@ void DrawInfo(CI *pci, CONST char *szHeader, flag fAll)
     DrawPrint("Special: No Nutation", gi.kiLite, fFalse);
   if (us.rDeltaT != rInvalid) {
     FormatR(szT, us.rDeltaT, -4);
-    sprintf(sz, "Special: Delta-T = %s", szT);
+    sprintf2(S(sz), "Special: Delta-T = %s", szT);
     DrawPrint(sz, gi.kiLite, fFalse);
   }
   if (us.rObjAddition != 0.0) {

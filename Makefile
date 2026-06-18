@@ -26,7 +26,11 @@ OBJS = astrolog.o atlas.o calc.o charts0.o charts1.o charts2.o charts3.o\
 # If you don't have X windows, delete the "-lX11" part from the line below:
 # If not compiling with GNUC, delete the "-ldl" part from the line below:
 LIBS = -lm -lX11 -ldl -s
-CPPFLAGS = -O -Wno-write-strings -Wno-narrowing -Wno-comment
+# -Wno-format-truncation: writes into fixed buffers now use the bounded
+# snprintf family (via sprintf2 / S / SO), so possible truncation is the
+# intended safe behavior. -Wformat-overflow is left enabled to still catch
+# genuinely unbounded writes.
+CPPFLAGS = -O -Wno-write-strings -Wno-narrowing -Wno-comment -Wno-format-truncation
 RM = rm -f
 
 $(NAME): $(OBJS)

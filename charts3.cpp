@@ -1791,9 +1791,11 @@ flag ChartExoplanet(flag fColor)
     if (file == NULL)
       return fFalse;
     for (i = 0; !feof(file); i++)
-      fgets(szLine, cchSzLine, file);
+      if (fgets(szLine, cchSzLine, file) == NULL)
+        szLine[0] = chNull;
     fseek(file, 0, SEEK_SET);
-    fgets(szLine, cchSzLine, file);
+    if (fgets(szLine, cchSzLine, file) == NULL)
+      szLine[0] = chNull;
     fTOI = CchSz(szLine) > 100;
     cexod = i-2;
     is.rgexod = RgAllocate(cexod, ExoData, "exoplanet list");
@@ -1803,7 +1805,8 @@ flag ChartExoplanet(flag fColor)
     ClearB((pbyte)is.rgexod, sizeof(ExoData) * cexod);
     for (i = 0; i < cexod; i++) {
       // Read in data for next exoplanet
-      fgets(szLine, cchSzLine, file);
+      if (fgets(szLine, cchSzLine, file) == NULL)
+        szLine[0] = chNull;
       pexod = &is.rgexod[i];
       for (pch = szLine; *pch && *pch != ','; pch++)
         ;
@@ -1868,7 +1871,7 @@ flag ChartExoplanet(flag fColor)
     if (fInstant)
       sprintf(sz, "taking place at chart time");
     else
-      sprintf(sz, "over a %s period", szT);
+      sprintf2(S(sz), "over a %s period", szT);
     PrintSz(sz);
     PrintSz(":\nName");
     PrintTab(' ', !fTOI ? 11 : 14);

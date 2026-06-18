@@ -937,7 +937,8 @@ flag FLoadAtlas(FILE *file, int cae)
 
   for (i = 0; i < cae; i++) {
     pae = &is.rgae[i];
-    fgets(szLine, cchSzMax, file);
+    if (fgets(szLine, cchSzMax, file) == NULL)
+      szLine[0] = chNull;
 
     // Parse location coordinates
     sscanf(szLine, "%lf%lf", &pae->lon, &pae->lat);
@@ -999,7 +1000,7 @@ flag FLoadAtlas(FILE *file, int cae)
           break;
     }
     if (j >= iznMax) {
-      sprintf(szAbb, "%s", pch);
+      sprintf2(S(szAbb), "%s", pch);
       sprintf(szLine,
         "Atlas error: City %d (%s) in unknown time zone: '%s'\n",
         i, pae->szNam, szAbb);
@@ -1077,13 +1078,14 @@ flag FLoadZoneRules(FILE *file, int irunMax, int irueMax)
   // Read in each rule.
   for (i = 0; i < irunMax; i++) {
     prun = &is.rgrun[i];
-    fgets(szLine, cchSzMax, file);
+    if (fgets(szLine, cchSzMax, file) == NULL)
+      szLine[0] = chNull;
     for (pch = szLine; *pch > ' '; pch++)
       ;
     if (*pch)
       *pch++ = chNull;
     if (CchSz(szLine) >= cchSzZon) {
-      sprintf(szErr, "Zone rule error: Rule %d (%s) is too long a string, "
+      sprintf2(S(szErr), "Zone rule error: Rule %d (%s) is too long a string, "
         "which exceeds string length limit of %d\n",
         i, szLine, cchSzZon-1);
       PrintError(szErr);
@@ -1105,7 +1107,8 @@ flag FLoadZoneRules(FILE *file, int irunMax, int irueMax)
     // Read in the current rule's list of rule entries.
     for (j = 0; j < crue; j++) {
       prue = &is.rgrue[prun->irue + j];
-      fgets(szLine, cchSzMax, file);
+      if (fgets(szLine, cchSzMax, file) == NULL)
+        szLine[0] = chNull;
 
       // Parse year range at which rule entry applies.
       prue->yea1 = atoi(szLine);
@@ -1131,7 +1134,7 @@ flag FLoadZoneRules(FILE *file, int irunMax, int irueMax)
         *pch++ = chNull;
       n = NParseSz(pchT, pmMon);
       if (!FValidMon(n)) {
-        sprintf(szErr,
+        sprintf2(S(szErr),
           "Zone rule error: Bad month in entry %d of rule %d: '%s'\n",
           j, i, pchT);
         PrintError(szErr);
@@ -1156,7 +1159,7 @@ flag FLoadZoneRules(FILE *file, int irunMax, int irueMax)
         prue->daynum = -1;
         n = NParseSz(pchT + 4, pmWeek);
         if (!FValidWeek(n)) {
-          sprintf(szErr, "Zone rule error: "
+          sprintf2(S(szErr), "Zone rule error: "
             "Bad lastDay of week in entry %d of rule %d: '%s'\n", j, i, pchT);
           PrintError(szErr);
           return fFalse;
@@ -1167,14 +1170,14 @@ flag FLoadZoneRules(FILE *file, int irunMax, int irueMax)
         pchT[3] = chNull;
         n = NParseSz(pchT, pmWeek);
         if (!FValidWeek(n)) {
-          sprintf(szErr, "Zone rule error: "
+          sprintf2(S(szErr), "Zone rule error: "
             "Bad Day==X of week in entry %d of rule %d: '%s'\n", j, i, pchT);
           PrintError(szErr);
           return fFalse;
         }
         prue->dayweek = n;
         if (!((chT == '>' || chT == '<') && pchT[4] == '=')) {
-          sprintf(szErr, "Zone rule error: "
+          sprintf2(S(szErr), "Zone rule error: "
             "Day operator not >= or <= in entry %d of rule %d: '%s'\n",
             j, i, pchT);
           PrintError(szErr);
@@ -1244,7 +1247,8 @@ flag FLoadZoneChanges(FILE *file, int izcnMax, int izceMax)
 
   // Read in each zone change area.
   for (i = 0; i < izcnMax; i++) {
-    fgets(szLine, cchSzMax, file);
+    if (fgets(szLine, cchSzMax, file) == NULL)
+      szLine[0] = chNull;
     for (pch = szLine; *pch > ' '; pch++)
       ;
     if (*pch)
@@ -1254,7 +1258,7 @@ flag FLoadZoneChanges(FILE *file, int izcnMax, int izceMax)
         break;
     }
     if (izn >= iznMax) {
-      sprintf(szErr, "Zone change error: Zone %d unknown: '%s'\n", i, szLine);
+      sprintf2(S(szErr), "Zone change error: Zone %d unknown: '%s'\n", i, szLine);
       PrintError(szErr);
       return fFalse;
     }
@@ -1272,7 +1276,8 @@ flag FLoadZoneChanges(FILE *file, int izcnMax, int izceMax)
     // Read in the current zone's list of zone change entries.
     for (j = 0; j < czn; j++) {
       pzc = &is.rgzc[rgizcChange[i] + j];
-      fgets(szLine, cchSzMax, file);
+      if (fgets(szLine, cchSzMax, file) == NULL)
+        szLine[0] = chNull;
 
       // Parse offset to use for this time zone.
       for (pch = szLine; *pch > ' '; pch++)
@@ -1300,7 +1305,7 @@ flag FLoadZoneChanges(FILE *file, int izcnMax, int izceMax)
         if (FNumCh(*pchT) || (*pchT == '-' && pchT[1] > ' '))
           pzc->dst = NParseHMS(pchT);
         else if (*pchT != '-') {
-          sprintf(szErr,
+          sprintf2(S(szErr),
             "Zone change error: Unknown rule in entry %d of zone %d: '%s'\n",
             j, i, pchT);
           PrintError(szErr);
@@ -1400,7 +1405,8 @@ flag FLoadZoneLinks(FILE *file, int czl)
 
   // Read in each link.
   for (i = 0; i < czl; i++) {
-    fgets(szLine, cchSzMax, file);
+    if (fgets(szLine, cchSzMax, file) == NULL)
+      szLine[0] = chNull;
     for (pch = szFrom = szLine; *pch > ' '; pch++)
       ;
     if (*pch)
@@ -1416,7 +1422,7 @@ flag FLoadZoneLinks(FILE *file, int czl)
         break;
     }
     if (iznFrom >= iznMax) {
-      sprintf(szErr, "Zone link error: Link %d from unknown: '%s'\n",
+      sprintf2(S(szErr), "Zone link error: Link %d from unknown: '%s'\n",
         i, szFrom);
       PrintError(szErr);
       return fFalse;
@@ -1428,7 +1434,7 @@ flag FLoadZoneLinks(FILE *file, int czl)
         break;
     }
     if (iznTo >= iznMax) {
-      sprintf(szErr, "Zone link error: Link %d to unknown: '%s'\n", i, szTo);
+      sprintf2(S(szErr), "Zone link error: Link %d to unknown: '%s'\n", i, szTo);
       PrintError(szErr);
       return fFalse;
     }

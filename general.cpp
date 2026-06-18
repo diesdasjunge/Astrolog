@@ -1748,7 +1748,7 @@ char *SzZodiac(real deg)
     if (!us.fExpOff && FSzSet(us.szExpDegree)) {
       ExpSetR(iLetterZ, deg);
       deg = RParseExpression(us.szExpDegree);
-      sprintf(szZod, "%15.15f", deg);
+      sprintf2(S(szZod), "%15.15f", deg);
       szZod[VSeconds(7, 11, 15)] = chNull;
       break;
     }
@@ -1762,14 +1762,14 @@ char *SzZodiac(real deg)
     deg = Mod(deg + rSmall);
     sign = (int)(deg / (rDegMax/27.0));
     d = (int)((deg - (real)sign*(rDegMax/27.0))*40.0 / (rDegMax/27.0));
-    sprintf(szZod, "%2d%.4s%d", sign+1, szNakshatra[sign + 1], d/10 + 1);
+    sprintf2(S(szZod), "%2d%.4s%d", sign+1, szNakshatra[sign + 1], d/10 + 1);
     if (us.fSeconds) {
       if (!us.fSecond1K) {
         sprintf(&szZod[7], ".%d%s", d%10,
           szSignAbbrev[Mod12((int)(deg/(rDegMax/27.0/4.0))+1)]);
       } else {
         d = (int)((deg - (real)sign*(rDegMax/27.0))*40000.0 / (rDegMax/27.0));
-        sprintf(&szZod[7], ".%04d%.3s", d%10000,
+        sprintf2(SO(&szZod[7], szZod), ".%04d%.3s", d%10000,
           szSignName[Mod12((int)(deg/(rDegMax/27.0/4.0))+1)]);
       }
     }
@@ -1914,9 +1914,9 @@ char *SzHMS(int sec)
   if (!us.fSeconds && min == 0 && sec == 0)
     sprintf(szHMS, "%c%d", ch, hr);
   else if (!us.fSeconds || sec == 0)
-    sprintf(szHMS, "%c%d:%02d", ch, hr, min);
+    sprintf2(S(szHMS), "%c%d:%02d", ch, hr, min);
   else
-    sprintf(szHMS, "%c%d:%02d:%02d", ch, hr, min, sec);
+    sprintf2(S(szHMS), "%c%d:%02d:%02d", ch, hr, min, sec);
   return szHMS;
 }
 
@@ -1980,7 +1980,7 @@ char *SzTimeR(int hr, int min, int sec, int mil)
     else if (mil < 0)
       sprintf(szTim, "%2d:%02d:%02d", hr, min, sec);
     else
-      sprintf(szTim, "%2d:%02d:%02d.%03d", hr, min, sec, mil);
+      sprintf2(S(szTim), "%2d:%02d:%02d.%03d", hr, min, sec, mil);
   } else {
     if (!fSecond)
       sprintf(szTim, "%2d:%02d%cm", Mod12(hr), min, hr < 12 ? 'a' : 'p');
@@ -1988,7 +1988,7 @@ char *SzTimeR(int hr, int min, int sec, int mil)
       sprintf(szTim, "%2d:%02d:%02d%cm",
         Mod12(hr), min, sec, hr < 12 ? 'a' : 'p');
     else
-      sprintf(szTim, "%2d:%02d:%02d.%03d%cm",
+      sprintf2(S(szTim), "%2d:%02d:%02d.%03d%cm",
         Mod12(hr), min, sec, mil, hr < 12 ? 'a' : 'p');
   }
   is.ichLocSplit = fSecond;    // Flag whether seconds were output.
@@ -2019,9 +2019,9 @@ char *SzZone(real zon)
   else if (zon == zonLAT)
     sprintf(szZon, "LAT");
   else if ((!us.fSeconds || us.fSecondHide) && RFract(RAbs(zon)) < rSmall)
-    sprintf(szZon, "%d%c", (int)RAbs(zon), zon < 0.0 ? 'E' : 'W');
+    sprintf2(S(szZon), "%d%c", (int)RAbs(zon), zon < 0.0 ? 'E' : 'W');
   else
-    sprintf(szZon, "%d:%02d%c", (int)RAbs(zon), (int)(RFract(RAbs(zon))*60.0+
+    sprintf2(S(szZon), "%d:%02d%c", (int)RAbs(zon), (int)(RFract(RAbs(zon))*60.0+
       rRound/60.0), zon < 0.0 ? 'E' : 'W');
   return szZon;
 }
@@ -2050,7 +2050,7 @@ char *SzOffset(real zon, real dst, real lon)
       fLMT = fTrue;
     }
     min = (int)(RFract(RAbs(off))*60.0 + rSmall);
-    sprintf(szOff, "Zone %c%d%c", !fLMT ? 'h' : 'm', NAbs((int)off),
+    sprintf2(S(szOff), "Zone %c%d%c", !fLMT ? 'h' : 'm', NAbs((int)off),
       off > 0.0 ? 'w' : 'e');
     if (min != 0) {
       for (pch = szOff; *pch; pch++)
@@ -2129,7 +2129,7 @@ char *SzLocation(real lon, real lat)
           RFloor(RAbs(lon)), chDeg, i, i2, chLon,
           RFloor(RAbs(lat)), chDeg, j, j2, chLat);
       else
-        sprintf(szLoc, "%3.0f%c%02d'%02d.%03d%c%3.0f%c%02d'%02d.%03d%c",
+        sprintf2(S(szLoc), "%3.0f%c%02d'%02d.%03d%c%3.0f%c%02d'%02d.%03d%c",
           RFloor(RAbs(lon)), chDeg, i, i2, i3, chLon,
           RFloor(RAbs(lat)), chDeg, j, j2, j3, chLat);
     } else {
@@ -2140,7 +2140,7 @@ char *SzLocation(real lon, real lat)
         sprintf(szLoc, "%9.5f%c%9.5f%c",
           RAbs(lon), chLon, RAbs(lat), chLat);
       else
-        sprintf(szLoc, "%13.9f%c%13.9f%c",
+        sprintf2(S(szLoc), "%13.9f%c%13.9f%c",
           RAbs(lon), chLon, RAbs(lat), chLat);
     }
   } else {
@@ -2154,7 +2154,7 @@ char *SzLocation(real lon, real lat)
           RFloor(RAbs(lon)), chLon, i, i2,
           RFloor(RAbs(lat)), chLat, j, j2);
       else
-        sprintf(szLoc, "%3.0f%c%02d'%02d.%03d%3.0f%c%02d'%02d.%03d",
+        sprintf2(S(szLoc), "%3.0f%c%02d'%02d.%03d%3.0f%c%02d'%02d.%03d",
           RFloor(RAbs(lon)), chLon, i, i2, i3,
           RFloor(RAbs(lat)), chLat, j, j2, j3);
     } else {
@@ -2165,7 +2165,7 @@ char *SzLocation(real lon, real lat)
         sprintf(szLoc, "%8.4f%c%8.4f%c",
           RAbs(lon), chLon, RAbs(lat), chLat);
       else
-        sprintf(szLoc, "%12.8f%c%12.8f%c",
+        sprintf2(S(szLoc), "%12.8f%c%12.8f%c",
           RAbs(lon), chLon, RAbs(lat), chLat);
     }
   }
@@ -2234,7 +2234,7 @@ char *SzColor(KI ki)
   else {
     // Compose RGB color value.
     neg(ki);
-    sprintf(szCol, "#%06x", Rgb(RgbB(ki), RgbG(ki), RgbR(ki)));
+    sprintf(szCol, "#%06x", (uint)Rgb(RgbB(ki), RgbG(ki), RgbR(ki)));
   }
   return szCol;
 }
@@ -2252,7 +2252,7 @@ char *SzColor2(KI ki)
   else {
     // Compose RGB color value.
     neg(ki);
-    sprintf(szCol, "#%06x", Rgb(RgbB(ki), RgbG(ki), RgbR(ki)));
+    sprintf(szCol, "#%06x", (uint)Rgb(RgbB(ki), RgbG(ki), RgbR(ki)));
   }
   return szCol;
 }
@@ -2283,7 +2283,7 @@ CONST char *SzColorHTML(KI ki)
     kv = -ki;
 
   // Otherwise compose the RGB value for this color.
-  sprintf(szCol, "#%06x", Rgb(RgbB(kv), RgbG(kv), RgbR(kv)));
+  sprintf(szCol, "#%06x", (uint)Rgb(RgbB(kv), RgbG(kv), RgbR(kv)));
   return szCol;
 }
 

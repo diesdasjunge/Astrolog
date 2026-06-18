@@ -104,7 +104,7 @@ void DisplayCredits(void)
 #else
   *szT = chNull;
 #endif
-  sprintf(sz, "** %s version %s%s **", szAppName, szVersionCore, szT);
+  sprintf2(S(sz), "** %s version %s%s **", szAppName, szVersionCore, szT);
 #ifdef WIN
   PrintW(sz, gs.fInverse ? kBlackA : kWhiteA);
 #else
@@ -1007,7 +1007,7 @@ void PrintObjects(void)
           PrintSz(sz);
         }
       }
-      sprintf(sz, " %s\n", es.sz); PrintSz(sz);
+      sprintf2(S(sz), " %s\n", es.sz); PrintSz(sz);
     }
   }
 #endif
@@ -1298,7 +1298,7 @@ void PrintConstellations(void)
       sprintf(sz, "the %-18s", szCnstlMeaning[i]);
     PrintSz(sz);
     GetSzConstel(szGen, i);
-    sprintf(sz, " (%s)\n", szGen); PrintSz(sz);
+    sprintf2(S(sz), " (%s)\n", szGen); PrintSz(sz);
   }
   AnsiColor(kDefault);
 }

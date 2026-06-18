@@ -379,15 +379,14 @@
 #ifdef SWISS
 #endif // SWISS
 
-#ifdef PC
+// Use the bounded snprintf family on all platforms. snprintf is standard
+// since C99 / C++11, so the former non-PC fallback to unbounded sprintf below
+// served no modern purpose and silently disabled buffer overflow protection on
+// Unix and Mac builds. Defining these unconditionally keeps the S() / SO() size
+// arguments active everywhere.
 #define sprintf2 snprintf
 #define S(sz) (sz), (int)sizeof(sz)
 #define SO(pch, sz) (pch), (sizeof(sz) - ((pch) - (sz)))
-#else
-#define sprintf2 sprintf
-#define S(sz) (sz)
-#define SO(pch, sz) (pch)
-#endif
 
 /*
 ** Make sure only legal combinations of options are active.
